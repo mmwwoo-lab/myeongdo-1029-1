@@ -1,45 +1,324 @@
 <!doctype html>
-<html lang="ko">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="명도재 이명우 제6시집 《오늘도 나는 내일을 그린다》. 사계절 100편을 책장 넘김과 음성 낭송으로 감상하세요.">
-<title>오늘도 나는 내일을 그린다 · 명도재 제6시집</title>
-<style>
-:root{--ink:#29352d;--paper:#fffdf7;--accent:#496b55;--line:#d8d2c3;--cover:#173b32;--poem-size:17px}
-*{box-sizing:border-box}body{margin:0;background:#ece9e1;color:var(--ink);font:16px/1.8 'Batang','Noto Serif CJK KR',serif}button,select{font:inherit;cursor:pointer}header{background:var(--cover);color:white;padding:13px clamp(15px,4vw,55px);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}header a{color:white;text-decoration:none;border:1px solid #b9c8b9;border-radius:20px;padding:6px 13px;font:600 13px system-ui}header strong{letter-spacing:.06em}main{max-width:1120px;margin:18px auto;padding:0 16px}.toolbar,.controls{display:flex;justify-content:space-between;align-items:center;gap:9px;flex-wrap:wrap;padding:10px 0}.group{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.toolbar select,.controls button,.toolbar button{border:1px solid #b9c3b8;background:#fff;color:#254631;border-radius:8px;padding:8px 12px;font:600 13px system-ui}.counter{font:13px system-ui;color:#606c62}.bookframe{position:relative;filter:drop-shadow(0 14px 25px #24332624)}.book{position:relative;display:grid;grid-template-columns:1fr 1fr;min-height:min(69vh,720px);background:var(--paper);border:1px solid var(--line);border-radius:5px;overflow:hidden}.book:after{content:"";position:absolute;top:0;bottom:0;left:50%;width:22px;transform:translateX(-50%);background:linear-gradient(90deg,#0000,#5b4c3220,#fff9,#0000);pointer-events:none}.leaf{min-width:0;position:relative;padding:clamp(25px,4.6vw,56px);display:flex;flex-direction:column;background:var(--paper)}.leaf.left{background:linear-gradient(90deg,#f4f0e5,#fffdf7 96%);border-right:1px solid #e5dfd1}.leaf.right{background:linear-gradient(90deg,#fffdf7,#fffefa)}.leaf[hidden]{display:none}.poem-kicker{font:600 12px system-ui;color:var(--accent);letter-spacing:.08em}.poem h2{font:normal clamp(22px,2.5vw,31px)/1.45 'Batang','Noto Serif CJK KR',serif;margin:13px 0 22px;word-break:keep-all}.poem-text{white-space:pre-line;font-size:var(--poem-size);line-height:1.95;overflow:auto;max-height:calc(69vh - 180px);scrollbar-width:thin}.byline{margin-top:auto;padding-top:18px;color:#667064;font-size:13px}.page-no{position:absolute;bottom:13px;left:0;right:0;text-align:center;color:#8b897d;font:11px Georgia,serif}.blank{text-align:center;justify-content:center;background:linear-gradient(90deg,#f4f0e5,#fffdf7)}.blank h1{font:normal clamp(27px,4vw,40px)/1.5 'Batang',serif}.blank p{color:#637064}.drawer{position:absolute;z-index:5;top:12px;right:12px;bottom:12px;width:min(360px,90%);overflow:auto;padding:20px;background:#fffdf7;border:1px solid #d7d1c4;border-radius:10px;box-shadow:0 12px 40px #1f302c30}.drawer[hidden]{display:none}.drawer-head{display:flex;justify-content:space-between;align-items:center}.drawer h2{font-size:20px}.toc-part{margin:14px 0 6px;color:#71806f;font:600 12px system-ui}.toc-item{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid #eee9dc;background:transparent;padding:9px 2px;color:#29352d}.turning{animation:turn .34s ease}@keyframes turn{50%{transform:rotateY(-5deg);opacity:.75}}@media(max-width:700px){main{margin-top:10px}.book{grid-template-columns:1fr;min-height:66vh}.book:after,.leaf.right{display:none}.leaf.left{display:flex;padding:30px 24px}.poem-text{max-height:calc(66vh - 180px);font-size:var(--poem-size)}}@media(prefers-reduced-motion:reduce){.turning{animation:none}}
-</style>
-</head>
-<body>
-<header><strong>明道齋 · 명도재의 서가</strong><a href="../poetry-books/">전체 시집 1~6집</a></header>
-<main>
-<div class="toolbar">
- <div class="group"><select id="part" aria-label="부 선택"></select><select id="title" aria-label="작품 목차"></select><button id="contents" aria-expanded="false">목차 ☰</button></div>
- <div class="group"><button id="smaller" aria-label="글자 작게">가−</button><button id="larger" aria-label="글자 크게">가+</button><span class="counter" id="count" aria-live="polite"></span></div>
-</div>
-<section class="bookframe"><div class="book" id="book" aria-label="책자형 시집">
- <article class="leaf left poem" id="left"></article><article class="leaf right poem" id="right"></article>
- <aside class="drawer" id="drawer" hidden><div class="drawer-head"><h2>제6시집 차례</h2><button id="close" aria-label="목차 닫기">닫기</button></div><div id="toc"></div></aside>
-</div></section>
-<div class="controls"><button id="prev">‹ 이전 쪽</button><div class="group"><button id="speak">🔊 이 쪽 낭송</button><button id="stop">■ 낭송 중지</button></div><button id="next">다음 쪽 ›</button></div>
-</main>
-<script src="poems.js"></script>
-<script>
-(()=>{const poems=window.MYEONGDO_BOOK6;if(!Array.isArray(poems)||poems.length!==100){document.querySelector('main').innerHTML='<p role="alert">시집 원고를 불러오지 못했습니다. 페이지를 새로고침해 주세요.</p>';return}
-const part=document.querySelector('#part'),title=document.querySelector('#title'),book=document.querySelector('#book'),left=document.querySelector('#left'),right=document.querySelector('#right'),drawer=document.querySelector('#drawer');let current=0,fontSize=17;
-const parts=[...new Set(poems.map(p=>p.part))];part.innerHTML=parts.map(x=>'<option>'+x+'</option>').join('');
-function pageMarkup(p){if(!p)return '<div class="leaf blank"><h1>오늘도 나는<br>내일을 그린다</h1><p>명도재 이명우 제6시집 · 사계절 100편</p></div>';return '<div class="poem-kicker">제'+p.number+'편 · '+p.part+'의 계절</div><h2>'+escapeHtml(p.title)+'</h2><div class="poem-text">'+escapeHtml(p.text)+'</div><div class="byline">명도재 이명우</div><div class="page-no">'+(p.number+2)+'</div>'}
-function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function render(flip=false){const p=poems[current],q=poems[current+1];if(flip){book.classList.remove('turning');void book.offsetWidth;book.classList.add('turning')}left.innerHTML=pageMarkup(p);right.innerHTML=pageMarkup(q);part.value=p.part;title.innerHTML=poems.filter(x=>x.part===p.part).map(x=>'<option value="'+x.number+'">'+x.number+'. '+escapeHtml(x.title)+'</option>').join('');title.value=p.number;document.querySelector('#count').textContent=(current+1)+'–'+Math.min(current+2,poems.length)+' / '+poems.length;document.querySelector('#prev').disabled=current===0;document.querySelector('#next').disabled=current>=poems.length-2}
-function setCurrent(index,flip=true){current=Math.max(0,Math.min(poems.length-1,index));if(matchMedia('(min-width:701px)').matches)current-=current%2;render(flip);speechSynthesis.cancel()}
-part.onchange=()=>setCurrent(poems.findIndex(x=>x.part===part.value));title.onchange=()=>setCurrent(Number(title.value)-1);
-document.querySelector('#prev').onclick=()=>setCurrent(current-(matchMedia('(max-width:700px)').matches?1:2));document.querySelector('#next').onclick=()=>setCurrent(current+(matchMedia('(max-width:700px)').matches?1:2));
-document.querySelector('#contents').onclick=()=>{drawer.hidden=!drawer.hidden;document.querySelector('#contents').setAttribute('aria-expanded',String(!drawer.hidden))};document.querySelector('#close').onclick=()=>{drawer.hidden=true;document.querySelector('#contents').setAttribute('aria-expanded','false')};
-document.querySelector('#toc').innerHTML=parts.map(sec=>'<div class="toc-part">'+sec+'</div>'+poems.filter(p=>p.part===sec).map(p=>'<button class="toc-item" data-index="'+(p.number-1)+'">'+p.number+'. '+escapeHtml(p.title)+'</button>').join('')).join('');
-document.querySelector('#toc').onclick=e=>{const b=e.target.closest('[data-index]');if(b){setCurrent(Number(b.dataset.index));drawer.hidden=true}};
-document.querySelector('#smaller').onclick=()=>{fontSize=Math.max(13,fontSize-1);document.documentElement.style.setProperty('--poem-size',fontSize+'px')};document.querySelector('#larger').onclick=()=>{fontSize=Math.min(25,fontSize+1);document.documentElement.style.setProperty('--poem-size',fontSize+'px')};
-function speak(){if(!('speechSynthesis'in window))return; speechSynthesis.cancel();const ids=matchMedia('(max-width:700px)').matches?[current]:[current,current+1].filter(i=>i<poems.length);const text=ids.map(i=>poems[i].title+'. '+poems[i].text).join('. ');const u=new SpeechSynthesisUtterance(text);u.lang='ko-KR';u.rate=.9;speechSynthesis.speak(u)}
-document.querySelector('#speak').onclick=speak;document.querySelector('#stop').onclick=()=>speechSynthesis.cancel();
-document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')document.querySelector('#next').click();if(e.key==='ArrowLeft')document.querySelector('#prev').click();if(e.key==='Escape'){drawer.hidden=true;document.querySelector('#contents').setAttribute('aria-expanded','false')}});
-render(false)})();
-</script>
-</body></html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>오늘도 나는 내일을 그린다 · 명도재 제6시집</title><link rel="stylesheet" href="../poetry-book/book.css"><style>.book .page>section.poem .poem-title{font-size:26px!important;font-weight:700!important;line-height:1.4;margin-bottom:18px}.book .page>section.poem .verse{font-size:19px!important;line-height:1.85!important;white-space:pre-wrap}.book .page:has(>section.poem){overflow-y:auto!important;scrollbar-width:thin!important;padding-bottom:65px!important}.book .page:has(>section.poem)>section{padding-bottom:22px!important}.book .page:has(>section.poem)>.page-read-control{position:sticky!important;bottom:0!important;background:#faf7ee;padding:5px!important}.book .page:has(>section.poem):after{display:none}.book .editorial-cover,.book .back-cover{background-color:#854d65!important;background-image:linear-gradient(#854d65bb,#854d65cc),url('../poetry-book/media/cover-landscape.webp')!important;background-position:center!important;background-size:cover!important}.book .editorial-cover-title,.book .editorial-cover-kicker,.book .editorial-cover-subtitle,.book .editorial-cover-footer{color:#fff4da!important;-webkit-text-fill-color:#fff4da!important}@media(max-width:800px){.book .page>section.poem .poem-title{font-size:23px!important}.book .page>section.poem .verse{font-size:17px!important}}</style><style id="vol7-single-page">.book .page:has(>section.poem),.turn .page:has(>section.poem){padding:30px 40px 75px!important;overflow:hidden!important;scrollbar-width:none!important}.book .page>section.poem,.turn .page>section.poem{padding-bottom:0!important;margin:0!important;min-height:0!important;height:auto!important}.book .page>section.poem .poem-header,.turn .page>section.poem .poem-header{margin:0 0 10px!important;padding-bottom:8px!important}.book .page>section.poem .poem-title,.turn .page>section.poem .poem-title{font-size:23px!important;line-height:1.35!important;margin:0 0 12px!important}.book .page>section.poem .verse,.turn .page>section.poem .verse{font-size:var(--fit-verse,14px)!important;line-height:1.55!important;margin:0!important;white-space:pre-wrap!important;column-count:1!important;height:auto!important}.book .page:has(>section.poem)>.page-read-control{position:absolute!important;bottom:30px!important;background:none!important;padding:0!important}.book .page:has(>section.poem):after{display:block!important;bottom:12px!important}@media(max-width:800px){.book .page:has(>section.poem),.turn .page:has(>section.poem){padding:26px 34px 70px!important}.book .page>section.poem .poem-title,.turn .page>section.poem .poem-title{font-size:21px!important}.book .page>section.poem .verse,.turn .page>section.poem .verse{font-size:var(--fit-verse,14px)!important}}.book .page::-webkit-scrollbar,.turn .page::-webkit-scrollbar{display:none!important}</style></head>
+<body><header><a class="brand" href="./">明道齋 <span>명도재의 서가</span></a><span class="edition">POETRY COLLECTION · 100 POEMS · VOL. 6</span><div class="header-actions"><a href="../poetry-book7/" aria-label="명도재 제7시집 물소리는 접히지 않는다" style="display:inline-block;padding:7px 13px;border:1px solid #b5a5ca;border-radius:20px;background:#f9f6fc;color:#34323b;text-decoration:none;font:600 12px system-ui">제7시집</a><button id="contents" aria-expanded="false" aria-controls="toc">목차 <span>☰</span></button></div></header>
+<main><div id="browser-help" role="note" hidden style="margin:10px auto 14px;max-width:1020px;padding:14px 18px;border:1px solid #d4ded6;border-radius:10px;background:#f7f5e9;color:#28463c;font-size:14px;line-height:1.65"><strong>페이스북에서 열고 계신가요?</strong><div>내장 브라우저에서 영상이나 시낭송이 제한될 수 있습니다. 아래 버튼으로 크롬에서 열거나, 우측 상단 ⋮ 메뉴에서 ‘외부 브라우저로 열기’를 선택해 주세요.</div><a id="chrome-open" href="https://mmwwoo-lab.github.io/myeongdo-1029-1/poetry-book6/" style="display:inline-block;margin-top:8px;padding:8px 16px;border-radius:6px;background:#173b32;color:#fff;text-decoration:none;font-weight:700">🌐 크롬에서 시집 열기</a></div><div class="book-frame"><div id="book" class="book" aria-label="창작 시집"><article id="left" class="page left"></article><article id="right" class="page right"></article><div id="turn" class="turn" aria-hidden="true"></div><button type="button" id="edge-prev" class="page-crescent crescent-prev" aria-label="이전 페이지 넘기기" title="이전 페이지">‹</button><button type="button" id="edge-next" class="page-crescent crescent-next" aria-label="다음 페이지 넘기기" title="다음 페이지">›</button><aside id="toc" hidden aria-label="시집 목차"><div class="toc-head"><span>CONTENTS</span><button id="close" aria-label="목차 닫기">✕</button></div><h2>차례 · 사계절 100편</h2><div id="toc-list"></div></aside></div></div><button id="recital-status" type="button" aria-live="polite" hidden>🔊 시낭송 중 · 화면을 누르면 일시정지</button><p id="error" role="alert" hidden>시집을 불러오지 못했습니다. 페이지를 새로고침해 주세요.</p></main>
+<footer><span>명도재 이명우 · 창작 시집</span><span>시의 문장을 보존하고, 읽는 시간을 새롭게 엮다.</span></footer><script src="poems.js"></script><script>'use strict';
+const $=s=>document.querySelector(s), esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let pages=[],pageRecitalIds=[],position=0,busy=false;const mobile=matchMedia('(max-width:800px)');let step=()=>mobile.matches?1:2;
+const BOOK_TITLE='오늘도 나는 내일을 그린다';
+const cover=`<section class="cover hardcover-front editorial-cover"><div class="editorial-cover-frame"><p class="editorial-cover-kicker">明道齋 · 제6시집</p><div class="editorial-cover-main"><span class="editorial-cover-rule"></span><h1 class="editorial-cover-title">오늘도 나는<br>내일을 그린다</h1><p class="editorial-cover-subtitle">사계절 서정시 100편</p></div><div class="editorial-cover-footer"><span>이명우 지음</span><span>명도재 제작</span></div></div></section>`;
+const backCover=`<section class="back-cover"><div class="back-cover-mark">明道齋</div><div class="back-cover-title gold-foil">${BOOK_TITLE}</div><p class="back-cover-author">명도재 이명우 제6시집</p></section>`;
+function fitPaperWithoutScroll(paper){
+ const section=paper.querySelector(':scope > section');
+ if(!section)return;
+ section.style.zoom='1';
+ // Shrink only overflowing content, while retaining whole original poem text.
+ for(let value=100;value>=60;value-=2){
+  section.style.zoom=String(value/100);
+  if(paper.scrollHeight<=paper.clientHeight+1&&paper.scrollWidth<=paper.clientWidth+1)break;
+ }
+}
+function fitPoemPage(paper){
+ const section=paper.querySelector(':scope > section.poem');if(!section||!paper.clientHeight)return;
+ section.style.zoom='1';
+ const style=getComputedStyle(paper);
+ const available=paper.clientHeight-parseFloat(style.paddingTop)-parseFloat(style.paddingBottom);
+ const base=14;
+ for(let size=base;size>=7;size-=0.25){
+  section.style.setProperty('--fit-verse',size+'px');
+  if(section.offsetHeight<=available+1&&section.scrollWidth<=section.clientWidth+1)return;
+ }
+ const ratio=Math.min(1,available/Math.max(1,section.offsetHeight),section.clientWidth/Math.max(1,section.scrollWidth));section.style.zoom=String(Math.max(.1,ratio*.98));
+}
+function setPaperContent(paper,html,number){
+ paper.innerHTML=html||'';paper.dataset.number=String(number+1).padStart(2,'0');
+ if(html){paper.querySelectorAll('.recital').forEach(el=>el.remove());const section=paper.querySelector(':scope > section');const readEligible=section&&(section.classList.contains('poem')||section.classList.contains('poem-explain')||section.classList.contains('poem-note')||section.classList.contains('poem-commentary'));if(readEligible){const control=document.createElement('div');control.className='page-read-control';control.innerHTML='<button type="button" data-page-read="'+number+'" aria-label="이 페이지 읽어주기">▶ 이 페이지 읽기</button>';paper.append(control)}}
+ paper.classList.toggle('cover-page',Boolean(paper.querySelector('.cover,.back-cover')));
+ paper.classList.toggle('back-cover-page',Boolean(paper.querySelector('.back-cover')));
+ paper.scrollTop=0;
+ if(paper.querySelector('.poem'))fitPoemPage(paper);else fitPaperWithoutScroll(paper);
+}
+
+let soundEnabled=true,audioContext=null;
+try{soundEnabled=localStorage.getItem('myeongdo-page-sound')!=='off'}catch{}
+
+function playPageTurnSound(){
+ if(!soundEnabled)return;
+ try{
+  const AudioEngine=window.AudioContext||window.webkitAudioContext;if(!AudioEngine)return;
+  audioContext??=new AudioEngine();
+  const play=()=>{
+   if(!soundEnabled||audioContext.state!=='running')return;
+   const now=audioContext.currentTime;
+   // A brief tap, followed by filtered noise shaped like a paper rustle.
+   const tap=audioContext.createOscillator(),tapGain=audioContext.createGain();
+   tap.type='triangle';tap.frequency.setValueAtTime(1050,now);tap.frequency.exponentialRampToValueAtTime(380,now+.025);
+   tapGain.gain.setValueAtTime(.0001,now);tapGain.gain.exponentialRampToValueAtTime(.08,now+.002);tapGain.gain.exponentialRampToValueAtTime(.0001,now+.035);
+   tap.connect(tapGain);tapGain.connect(audioContext.destination);tap.start(now);tap.stop(now+.04);
+   tap.onended=()=>{tap.disconnect();tapGain.disconnect()};
+   const duration=.62,buffer=audioContext.createBuffer(1,Math.ceil(audioContext.sampleRate*duration),audioContext.sampleRate),data=buffer.getChannelData(0);
+   for(let i=0;i<data.length;i++)data[i]=(Math.random()*2-1)*(.7+.3*Math.sin(i/audioContext.sampleRate*90));
+   const paper=audioContext.createBufferSource(),filter=audioContext.createBiquadFilter(),gain=audioContext.createGain();
+   paper.buffer=buffer;filter.type='bandpass';filter.Q.value=.65;
+   filter.frequency.setValueAtTime(1100,now+.04);filter.frequency.exponentialRampToValueAtTime(3100,now+.26);filter.frequency.exponentialRampToValueAtTime(850,now+.66);
+   gain.gain.setValueAtTime(.0001,now);gain.gain.setValueAtTime(.0001,now+.04);gain.gain.exponentialRampToValueAtTime(.15,now+.14);gain.gain.exponentialRampToValueAtTime(.06,now+.36);gain.gain.exponentialRampToValueAtTime(.0001,now+.66);
+   paper.connect(filter);filter.connect(gain);gain.connect(audioContext.destination);paper.start(now+.04);paper.stop(now+.67);
+   paper.onended=()=>{paper.disconnect();filter.disconnect();gain.disconnect()};
+  };
+  if(audioContext.state==='suspended')audioContext.resume().then(play).catch(()=>{});else play();
+ }catch{/* Audio support must never block reading. */}
+}
+
+function render(){document.querySelectorAll('audio,video').forEach(v=>v.pause());for(const [i,side] of ['left','right'].entries()){const el=$('#'+side),n=position+i;setPaperContent(el,pages[n],n);el.classList.toggle('mobile-hidden',mobile.matches&&i===1)}$('#edge-prev').hidden=position===0;$('#edge-next').hidden=position+step()>=pages.length;updateRecitalStatus();}
+$('#edge-prev').addEventListener('click',()=>go(position-step()));
+$('#edge-next').addEventListener('click',()=>go(position+step()));
+ document.addEventListener('click',e=>{if(e.target.id==='recital-status')toggleRecitalPause()});
+function go(target){
+ if(!pages.length)return;
+ target=Math.max(0,Math.min(pages.length-1,target));
+ if(!mobile.matches)target-=target%2;
+ if(busy||target===position)return;
+ if(currentSpeech!==null)stopRecital();
+ busy=true;
+ playPageTurnSound();
+ document.querySelectorAll('video,audio').forEach(v=>v.pause());
+ const backward=target<position,turn=$('#turn');
+ const source=$(mobile.matches?'#left':backward?'#left':'#right');
+ const makeFace=(html,number,side)=>{
+  const face=document.createElement('div');face.className=`sheet-face sheet-${side}`;
+  const paper=document.createElement('div');paper.className='page';setPaperContent(paper,html,number);
+  face.classList.toggle('cover-sheet',paper.classList.contains('cover-page'));
+  paper.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'));
+  paper.querySelectorAll('video,audio').forEach(v=>{v.removeAttribute('controls');v.preload='none';v.removeAttribute('autoplay')});
+  face.append(paper);return face;
+ };
+ const front=makeFace(source.innerHTML,Number(source.dataset.number)-1,'front');
+ const reverseIndex=mobile.matches?target:backward?target+1:target;
+ const back=makeFace(pages[reverseIndex],reverseIndex,'back');
+ turn.replaceChildren(front,back);
+ front.firstElementChild.scrollTop=source.scrollTop;
+ // Reveal the destination under the turning sheet, never through it.
+ const under=$(mobile.matches?'#left':backward?'#left':'#right');
+ const underIndex=mobile.matches?target:backward?target:target+1;
+ setPaperContent(under,pages[underIndex],underIndex);
+ let finished=false;
+ const finish=()=>{
+  if(finished)return;finished=true;clearTimeout(fallback);turn.removeEventListener('animationend',onEnd);
+  turn.className='turn';turn.replaceChildren();position=target;render();busy=false;
+  history.replaceState(null,'',`#page-${position+1}`);
+ };
+ const onEnd=e=>{if(e.target===turn)finish()};
+ const fallback=setTimeout(finish,1100);
+ turn.addEventListener('animationend',onEnd);
+ turn.className=`turn active${backward?' back':''}`;
+}
+function toggleToc(open){$('#toc').hidden=!open;$('#contents').setAttribute('aria-expanded',String(open));if(open)$('#close').focus();else $('#contents').focus()}
+$('#contents').onclick=()=>toggleToc($('#toc').hidden);$('#close').onclick=()=>toggleToc(false);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')toggleToc(false);if(!$('#toc').hidden||/INPUT|TEXTAREA|VIDEO|AUDIO/.test(e.target.tagName))return;if(e.key==='ArrowRight'){e.preventDefault();go(position+step())}if(e.key==='ArrowLeft'){e.preventDefault();go(position-step())}});
+let suppressClickUntil=0;
+let start=null;$('#book').addEventListener('touchstart',e=>{if(e.target.closest('video,audio'))return;start={x:e.touches[0].clientX,y:e.touches[0].clientY}},{passive:true});$('#book').addEventListener('touchend',e=>{if(!start)return;const dx=e.changedTouches[0].clientX-start.x,dy=e.changedTouches[0].clientY-start.y;start=null;if(Math.abs(dx)>65&&Math.abs(dx)>Math.abs(dy)*1.5){suppressClickUntil=Date.now()+500;go(position+(dx<0?step():-step()))}},{passive:true});mobile.addEventListener('change',()=>{if(!mobile.matches)position-=position%2;render()});
+// One watercolor motif for each work; source titles and text remain untouched.
+const illustrations={
+ '노트북 너머의 세상':[9,'일상의 사색을 담은 기존 수채화 삽화'],
+ '초겨울 산책길':[11,'산길과 소나무를 담은 기존 수채화 삽화'],
+ '용두골 단풍비':[14,'가을비에 젖은 용두골의 단풍과 신천 물결'],
+ '재봉틀 앞의 시간':[0,'실타래와 목화 가지 곁의 참새'],
+ '풍경소리':[1,'물고기 모양 풍경과 날아오는 제비'],
+ '연꽃을 바라보며':[2,'분홍 연꽃과 연잎 아래 은빛 물고기'],
+ '산딸기 루비반지':[3,'붉은 산딸기 가지에 앉은 뻐꾸기'],
+ '마지막 버스가 지나간 뒤':[9,'비 내린 길 위 클로버와 작은 참새'],
+ '가창 405번 버스가 가을을 싣고':[12,'물가의 오리 가족과 갈대 위 잠자리'],
+ '재봉틀':[0,'어머니의 시간을 닮은 실타래와 참새'],
+ '천사의 나팔꽃':[4,'흰 나팔꽃 아래 잠든 고양이'],
+ '아버지의 길':[11,'굽은 소나무와 안개에 잠긴 산길'],
+ '재봉틀과 어머니':[0,'목화와 실타래, 곁을 지키는 참새'],
+ '어머니':[5,'매화 가지에 머무는 작은 새'],
+ '북국의 봇나무':[8,'하얀 자작나무 숲과 작은 올빼미'],
+ '상사화(想思花)':[6,'긴 꽃술을 펼친 분홍 상사화'],
+ '매화꽃 어머니':[5,'꽃망울을 피운 오래된 매화 가지와 새'],
+ '나비가 코스모스에게 머무는 법':[7,'코스모스와 강아지풀 사이의 흰나비'],
+ '가장 느린 걸음이 저녁을 건넌다':[9,'비 그친 길과 클로버 곁의 참새'],
+ '우뭇가사리 한 그릇이 바다를 품다':[16,'물결 같은 해초와 조개, 하늘을 나는 갈매기'],
+ '신천의 저녁 한때':[10,'물살을 바라보는 왜가리와 강가의 돌'],
+ '바람 속의 어머니':[18,'바람에 기우는 풀과 작은 나비'],
+ '베란다에 가을이 먼저 왔다':[14,'보랏빛 들국화와 가을 풀벌레'],
+ '장갑 한 짝':[9,'젖은 길가에 내려앉은 참새와 빗방울'],
+ '앞산제색도':[11,'먹빛 산봉우리와 오래된 소나무'],
+ '바람은 어디서 오는가':[18,'바람을 따라 휘어지는 강아지풀과 나비'],
+ '앞산을 바라보며':[11,'흰 안개 사이 푸른 산과 소나무'],
+ '오래 신은 구두':[9,'비에 젖은 보도와 작은 참새'],
+ '물에게 길을 묻다':[10,'흐르는 물과 돌 위에 선 왜가리'],
+ '가을이 오기 전에':[14,'들국화 곁의 귀뚜라미와 마른 풀'],
+ '핑크빛 빈 벤치':[17,'분홍 벤치 곁의 나리꽃과 개망초'],
+ '주리못둑의 핑크빛 빈 벤치':[17,'나리꽃과 개망초가 감싼 분홍 벤치'],
+ '주리못, 어머니의 수를 놓는 날':[13,'물 위에 드리운 버드나무와 옅은 달'],
+ '(동시) 물방울 친구들':[15,'풀잎 위 이슬과 달팽이, 무당벌레'],
+ '가을 속에 남은 사람':[12,'갈대 사이를 지나는 오리 가족과 잠자리'],
+ '한여름 주리못':[12,'물결 위 오리와 풀잎에 앉은 잠자리'],
+ '이팝꽃':[0,'흰 꽃을 닮은 목화 가지와 작은 참새'],
+ '낮달':[13,'버드나무 가지 너머 낮달과 물결'],
+ '천년의 달, 두 고도를 걷다':[19,'기와지붕 위 달과 소나무 곁의 사슴'],
+ '전깃줄 위의 낮달':[13,'가느다란 버드나무 가지와 반달'],
+ '못물':[15,'이슬 맺힌 풀잎 위 달팽이와 무당벌레']
+};
+function poemHeading(p,continued=false){
+ if(continued)return '';
+ const motif=illustrations[p.title];if(!motif)return `<div class="poem-heading"><h2>${esc(p.title)}</h2></div>`;
+ const x=(motif[0]%5)*25,y=Math.floor(motif[0]/5)*100/3;
+ return `<div class="poem-heading">${continued?'<span aria-hidden="true"></span>':`<h2>${esc(p.title)}</h2>`}<figure class="poem-art" role="img" aria-label="시화 삽화: ${esc(motif[1])}" style="--art-x:${x}%;--art-y:${y}%"></figure></div>`;
+}
+// One stable, native recital button per poem; no cross-origin iframe dependency.
+let poemVoiceMap=new Map(),currentSpeech=null,recitalToken=0,recitalPaused=false;
+function stopRecital(){
+ recitalToken++;
+ recitalPaused=false;
+ if('speechSynthesis' in window)window.speechSynthesis.cancel();
+ updateRecitalStatus();
+ document.querySelectorAll('[data-page-read]').forEach(b=>{
+  b.textContent='▶ 이 페이지 읽기';b.setAttribute('aria-pressed','false');
+ });
+ currentSpeech=null;
+ updateRecitalStatus();
+}
+function updateRecitalStatus(){
+ const status=document.getElementById('recital-status');
+ if(status){status.hidden=!currentSpeech;status.textContent=recitalPaused?'⏸ 시낭송 일시정지 · 화면을 누르면 이어 읽기':'🔊 시낭송 중 · 화면을 누르면 일시정지';}
+ document.querySelectorAll('[data-page-read]').forEach(b=>{if('page-'+b.dataset.pageRead===currentSpeech){b.textContent=recitalPaused?'▶ 이어 읽기':'⏸ 일시정지';b.setAttribute('aria-pressed','true')}});
+}
+function toggleRecitalPause(){
+ if(!currentSpeech||!('speechSynthesis' in window))return false;
+ try{if(recitalPaused){window.speechSynthesis.resume();recitalPaused=false}else{window.speechSynthesis.pause();recitalPaused=true}updateRecitalStatus();return true}catch(e){return false}
+}
+function voiceForPoetry(){
+ const voices=window.speechSynthesis.getVoices().filter(v=>/^ko([-_]|$)/i.test(v.lang));
+ const feminine=/female|woman|여성|heami|sunhi|sora|jiyeon|yuna|yuri|seoyeon|seo[- ]?yeon|jiyoung|ji[- ]?young|suyeon|sooyeon|nari|hyemi|혜미|선희|소라|지연|유나|유리|서연|지영|수연|나리/i;
+ return voices.find(v=>feminine.test(v.name))||voices[0]||null;
+}
+function startRecital(id,btn){
+ if(currentSpeech===id){toggleRecitalPause();return}
+ stopRecital();
+ if(!('speechSynthesis' in window)){alert('이 브라우저에서는 읽어주기를 지원하지 않습니다. 크롬에서 열어 주세요.');return}
+ const synth=window.speechSynthesis;
+ const voice=voiceForPoetry();
+ const pageNumber=Number(id.slice(5));
+ const host=document.querySelector('.page[data-number="'+String(pageNumber+1).padStart(2,'0')+'"]:not(.measure-page)');
+ if(!host)return;
+ const section=host.querySelector('section');
+ if(!section)return;
+ const copy=section.cloneNode(true);
+ copy.querySelectorAll('button,.page-read-control,.recital,.poem-header,video,audio,script,.chapter-list').forEach(el=>el.remove());
+ const reading=(copy.classList.contains('poem')?
+  [copy.querySelector('.poem-title, h1, h2, h3')?.textContent||'',copy.querySelector('.verse')?.textContent||'']:
+  [copy.textContent||'']).join('\n').trim();
+ const lines=reading.split(/\n+/).map(t=>t.trim()).filter(Boolean);
+ if(!lines.length)return;
+ document.querySelectorAll('video,audio').forEach(a=>a.pause());
+ const token=++recitalToken;currentSpeech=id;recitalPaused=false;
+ updateRecitalStatus();
+ let index=0;
+ const next=()=>{
+  if(token!==recitalToken)return;
+  if(index>=lines.length){stopRecital();return}
+  const u=new SpeechSynthesisUtterance(lines[index++]);
+  u.lang='ko-KR';if(voice)u.voice=voice;u.rate=.86;u.pitch=1.05;
+  u.onend=next;
+  u.onerror=()=>{if(token===recitalToken)stopRecital()};
+  synth.speak(u);
+ };
+ next();
+}
+function showAudioLink(poem){
+ const url=poem.recital?.url;
+ if(!url)return;
+ const dlg=document.createElement('dialog');
+ dlg.style.cssText='border:1px solid #b6c8be;border-radius:14px;padding:22px;max-width:90vw;background:#fffef9;color:#263c3b';
+ const heading=document.createElement('h2');heading.textContent=poem.title+' · 시 낭송';
+ const message=document.createElement('p');message.textContent='이 브라우저에서 한국어 음성 낭송을 시작할 수 없습니다. 아래 링크에서 기존 녹음 파일을 재생할 수 있습니다.';
+ const link=document.createElement('a');link.href=url;link.target='_blank';link.rel='noopener noreferrer';link.textContent='🎧 음성파일 열기';link.style.cssText='display:inline-block;padding:10px;color:#174a5f';
+ const close=document.createElement('button');close.type='button';close.textContent='닫기';close.onclick=()=>dlg.close();
+ dlg.append(heading,message,link,close);document.body.append(dlg);dlg.addEventListener('close',()=>dlg.remove(),{once:true});dlg.showModal();
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-page-read]');
+ if(!b)return;
+ e.preventDefault();startRecital('page-'+b.dataset.pageRead,b);
+});
+window.addEventListener('pagehide',stopRecital);
+function recitalPlayer(p,startLine,endLine){
+ return `<div class="recital"><div class="recital-label"><span>🎙️ 작품 시낭송</span><button type="button" data-recital-id="${esc(p.recital.id)}" aria-pressed="false" style="font:inherit;color:#365b49;background:#edf3e8;border:1px solid #c8d5bd;border-radius:6px;padding:7px 16px;cursor:pointer">▶ 시 낭송</button></div><small>한국어 음성 낭송 · 다시 누르면 중지합니다. 음성 미지원 환경에서는 기존 녹음 파일로 연결됩니다.</small></div>`;
+}
+function splitIllustratedPoem(p,header){
+ const sheet=document.createElement('article');sheet.className='page measure-page';sheet.style.width=$('#left').offsetWidth+'px';document.body.append(sheet);
+ const lines=p.text.split('\n');
+ const measure=(continued,font)=>{
+  sheet.innerHTML=`<section class="poem">${header}${poemHeading(p,continued)}<p class="verse verse-columns"></p>${continued?'':recitalPlayer(p,0,1)}</section>`;
+  const verse=sheet.querySelector('.verse'),player=sheet.querySelector('.recital');
+  const height=Math.floor(sheet.getBoundingClientRect().bottom-parseFloat(getComputedStyle(sheet).paddingBottom)-verse.getBoundingClientRect().top-(player?player.getBoundingClientRect().height+parseFloat(getComputedStyle(player).marginTop):0)-12);
+  verse.style.setProperty('--verse-size',font+'px');verse.style.setProperty('--verse-height',height+'px');
+  return {verse,height};
+ };
+ const fits=(verse,text)=>{verse.textContent=text;return verse.scrollWidth<=verse.clientWidth+1};
+ // First try a single two-column page; otherwise use exactly two pages.
+ // Editorial standard: one 14px starting size for every poem; shrink only if a long work requires it.
+ for(const font of [14,13.5,13,12.5,12]){
+  let {verse,height}=measure(false,font);
+  if(fits(verse,p.text)){sheet.remove();return [{text:p.text,font,height}]}
+  let breakAt=0;
+  for(let i=1;i<lines.length;i++){if(fits(verse,lines.slice(0,i).join('\n')))breakAt=i;else break}
+  if(!breakAt)continue;
+  const first={text:lines.slice(0,breakAt).join('\n'),font,height};
+  ({verse,height}=measure(true,font));
+  const rest=lines.slice(breakAt).join('\n');
+  if(fits(verse,rest)){sheet.remove();return [first,{text:rest,font,height}]}
+ }
+ const chunks=[];let offset=0;
+ while(offset<lines.length){const {verse,height}=measure(offset>0,12);let end=offset+1;while(end<lines.length&&fits(verse,lines.slice(offset,end+1).join('\n')))end++;chunks.push({text:lines.slice(offset,end).join('\n'),font:12,height});offset=end;}
+ sheet.remove();return chunks;
+}
+// Constrain a full MP3 recording to the lines shown on this page.
+$('#book').addEventListener('loadedmetadata',e=>{
+ const audio=e.target;if(!audio.matches('audio[data-start]'))return;
+ audio.currentTime=Number(audio.dataset.start);
+},true);
+$('#book').addEventListener('play',e=>{
+ const media=e.target;if(!media.matches('audio,video'))return;
+ document.querySelectorAll('audio,video').forEach(other=>{if(other!==media)other.pause()});
+ if(media.matches('audio[data-start]')){
+  const start=Number(media.dataset.start),end=Number(media.dataset.end);
+  if(media.currentTime<start||media.currentTime>=end-.05)media.currentTime=start;
+ }
+},true);
+$('#book').addEventListener('timeupdate',e=>{
+ const audio=e.target;if(!audio.matches('audio[data-end]'))return;
+ const start=Number(audio.dataset.start),end=Number(audio.dataset.end);
+ if(!audio.paused&&audio.currentTime<start-.2)audio.currentTime=start;
+ if(!audio.paused&&audio.currentTime>=end)audio.pause();
+},true);
+
+
+const poems=window.MYEONGDO_BOOK6.map(p=>({id:p.number,head:"제"+Math.ceil(p.number/25)+"부　"+p.part+"　·　"+String(p.number).padStart(3,"0"),title:p.title,verse:p.text}));
+const entries=[];pages=[cover,'<section class="colophon"><h2>오늘도 나는 내일을 그린다</h2><p>명도재 이명우 제6시집<br>사계절 서정시 100편</p></section>'];
+for(const p of poems){if((p.id-1)%25===0){const group=p.head.split('　·　')[0];entries.push({title:group,page:pages.length,group:true});pages.push('<section class="section-opener"><div class="eyebrow">PART '+Math.ceil(p.id/25)+'</div><h2>'+esc(group)+'</h2></section>')}entries.push({title:p.title,page:pages.length,id:p.id});pages.push('<section class="poem"><div class="poem-header">'+esc(p.head)+'</div><h2 class="poem-title">'+esc(p.title)+'</h2><p class="verse">'+esc(p.verse)+'</p></section>')}
+pages.push(backCover);if(pages.length%2)pages.push('');
+const toc=$('#toc-list');for(const e of entries){const btn=document.createElement('button');btn.type='button';btn.textContent=e.title;const label=document.createElement('span');label.textContent=e.group?'':String(e.id).padStart(3,'0');btn.append(label);btn.onclick=()=>{toggleToc(false);go(e.page);};toc.append(btn)}
+const hash=location.hash;const legacy=hash.match(/^#p(\d+)$/);const modern=hash.match(/^#page-(\d+)$/);position=legacy?(entries.find(e=>e.id===Number(legacy[1]))?.page||0):modern?Math.max(0,Math.min(pages.length-1,Number(modern[1])-1)):0;if(!mobile.matches)position-=position%2;render();
+function refitPoemPages(){requestAnimationFrame(()=>{if(!busy)document.querySelectorAll('#book > .page').forEach(fitPoemPage)})}
+addEventListener('resize',refitPoemPages,{passive:true});if(document.fonts)document.fonts.ready.then(refitPoemPages);
+</script><script>
+(function(){
+ const root=document.documentElement;
+ function fitBookToScreen(){
+  const frame=document.querySelector('.book-frame'),header=document.querySelector('header');
+  if(!frame||!header)return;
+  const natural=matchMedia('(max-width:800px)').matches?740:720;
+  const top=frame.getBoundingClientRect().top;
+  const reserve=18;
+  const available=Math.max(260,window.innerHeight-top-reserve);
+  const scale=Math.min(.9,available/natural);
+  root.style.setProperty('--book-viewport-scale',String(scale));
+ }
+ addEventListener('resize',fitBookToScreen,{passive:true});
+ addEventListener('orientationchange',fitBookToScreen,{passive:true});
+ fitBookToScreen();
+})();
+</script></body></html>
