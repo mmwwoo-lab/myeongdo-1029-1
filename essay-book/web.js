@@ -68,7 +68,8 @@ function openEssay(n,push=true){
  $('#article-title').textContent=e.title;$('#article-subtitle').textContent=e.subtitle;
  const img=$('#article-img');img.src=e.illustrationUrl||('images/'+encodeURIComponent(e.illustration)+'.svg');img.alt=e.motif+'을 소재로 한 삽화';
  const sourceLinks=Array.isArray(e.sources)?e.sources.filter(x=>x&&typeof x.url==='string'&&new URL(x.url,location.href).origin==='https://www.facebook.com').map(x=>'<li><a target="_blank" rel="noopener noreferrer" href="'+escapeHtml(x.url)+'">'+escapeHtml(x.label)+'</a></li>').join(''):'';
- $('#article-body').innerHTML=e.text.split(/\n\s*\n/).map(x=>renderParagraph(x,e)).join('')+(sourceLinks?'<section aria-label="참고한 페이스북 공개 게시물"><h3>참고한 페이스북 공개 게시물</h3><ul>'+sourceLinks+'</ul></section>':'');
+ const refLinks=Array.isArray(e.referenceLinks)?e.referenceLinks.filter(x=>x&&typeof x.label==='string'&&typeof x.url==='string'&&x.url.startsWith('https://')).map(x=>'<li><a target="_blank" rel="noopener noreferrer" href="'+escapeHtml(x.url)+'">'+escapeHtml(x.label)+'</a></li>').join(''):'';
+ $('#article-body').innerHTML=e.text.split(/\n\s*\n/).map(x=>renderParagraph(x,e)).join('')+(sourceLinks?'<section aria-label="참고한 페이스북 공개 게시물"><h3>참고한 페이스북 공개 게시물</h3><ul>'+sourceLinks+'</ul></section>':'')+(refLinks?'<section aria-label="참고한 작품"><h3>참고한 작품</h3><ul>'+refLinks+'</ul></section>':'');
  $('#previous-essay').disabled=!essays.some(x=>x.number===n-1);
  $('#next-essay').disabled=!essays.some(x=>x.number===n+1);
  reader.hidden=false;if(push)history.pushState({essay:n},'', '#essay-'+n);
