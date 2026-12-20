@@ -64,6 +64,7 @@ function renderParagraph(p,e){
 function openEssay(n,push=true){
  const e=essays.find(x=>x.number===n);if(!e)return;
  stopReading();active=e;
+ const blogLink=$('#blog-post-link');if(blogLink){blogLink.hidden=!e.blogUrl;if(e.blogUrl)blogLink.href=e.blogUrl;}
  $('#article-number').textContent=shortNumber(e.number)+' · 명도재 생활수필';
  $('#article-title').textContent=e.title;$('#article-subtitle').textContent=e.subtitle;
  const img=$('#article-img');img.src=e.illustrationUrl||('images/'+encodeURIComponent(e.illustration)+'.svg');img.alt=e.motif+'을 소재로 한 삽화';
