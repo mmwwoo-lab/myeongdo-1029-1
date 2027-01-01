@@ -235,4 +235,13 @@ if(document.fonts?.ready)document.fonts.ready.then(()=>{
  if(currentFont)repaginateKeepingChapter();
 });
 window.addEventListener('pagehide',stop);
-build();const match=location.hash.match(/page-(\d+)/);if(match){index=Math.min(pages.length-1,Math.max(0,Number(match[1])-1));if(!mobile.matches)index-=index%2}render();
+build();
+const match=location.hash.match(/page-(\d+)/);
+const chapter=location.hash.match(/^#essay-(\d+)$/);
+if(chapter){
+ index=Math.max(0,pages.findIndex(p=>p.type==='essay' && p.essay.number===Number(chapter[1])));
+}else if(match){
+ index=Math.min(pages.length-1,Math.max(0,Number(match[1])-1));
+}
+if(!mobile.matches)index-=index%2;
+render();
